@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoxDuck Soundboard</title>
+    <link rel="stylesheet" href="/src/soundboard.css" />
+  </head>
+  <body class="theme-dark">
+    <div class="sb-shell" id="sbShell">
+      <header class="sb-header">
+        <svg class="sb-star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2C13 9 15 11 22 12C15 13 13 15 12 22C11 15 9 13 2 12C9 11 11 9 12 2Z" />
+        </svg>
+        <div class="sb-heading">
+          <div class="sb-title">快捷播放</div>
+          <div class="sb-device"><span class="sb-virtual hidden" id="sbVirtual">虚拟声卡</span><span class="sb-device-name" id="sbDevice">系统默认输出</span></div>
+        </div>
+        <kbd class="sb-hotkey glass" id="sbHotkey">Tab</kbd>
+      </header>
+
+      <div class="sb-list" id="sbList"></div>
+
+      <footer class="sb-footer">
+        <span class="sb-hint">滚轮选曲 · <span id="sbPlayHint">再按 <strong id="sbHotkeyHint">Tab</strong> 或点击播放</span><span class="hidden" id="sbClickHint">点击播放</span> · 右键取消</span>
+        <button class="sb-stop glass" id="sbStopBtn" title="停止当前播放">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.8" /></svg>停止
+        </button>
+      </footer>
+    </div>
+    <script type="module" src="/src/soundboard.ts"></script>
+  </body>
+</html>

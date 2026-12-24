@@ -1,0 +1,303 @@
+@import "./glass.css";
+
+.sb-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--frame);
+  border-radius: 8px; /* matches the DWM corner radius */
+}
+
+/* Fresnel rim around the whole window */
+.sb-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(155deg, var(--rim-a), var(--rim-b) 30%, var(--rim-b) 68%, var(--rim-c));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* ---------- Header ---------- */
+
+.sb-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 12px 14px 10px;
+  background: radial-gradient(120% 130% at 50% -50%, var(--sheen) 30%, transparent 80%);
+}
+
+.sb-star {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  fill: rgb(var(--glow-rgb));
+  filter: drop-shadow(0 0 6px rgba(var(--glow-rgb), 0.8));
+}
+
+.sb-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.sb-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sb-device {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.sb-device-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-virtual {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  color: rgb(var(--ink-rgb));
+  background: rgba(var(--glow-rgb), 0.18);
+}
+
+.sb-hotkey {
+  flex-shrink: 0;
+  padding: 0 10px;
+  border-radius: 9px;
+  font: 600 12px/25px "Cascadia Code", Consolas, monospace;
+}
+
+.sb-hotkey.off {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* ---------- List & spotlight ---------- */
+
+.sb-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
+}
+
+/* One glass lens glides between rows instead of each row lighting up on its own */
+.sb-lens {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 40px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, rgba(var(--glow-rgb), 0.4), rgba(var(--glow-rgb), 0.17) 55%, rgba(var(--glow-rgb), 0.3));
+  box-shadow: 0 0 0 0.5px var(--hairline), 0 4px 18px rgba(var(--glow-rgb), 0.3);
+  --rim-a: rgba(255, 255, 255, 0.9);
+  --rim-b: rgba(var(--glow-rgb), 0.55);
+  --rim-c: rgba(var(--glow-rgb), 1);
+  transition: transform 0.2s var(--spring);
+}
+
+.sb-lens.jump {
+  transition: none;
+}
+
+.sb-lens.bloom {
+  animation: bloom 0.42s var(--spring);
+}
+
+@keyframes bloom {
+  from {
+    box-shadow: 0 0 0 0.5px var(--hairline), 0 0 34px rgba(var(--glow-rgb), 0.95);
+    filter: brightness(1.7);
+  }
+}
+
+.sb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  /* --d: distance from the selection, 0..4 */
+  opacity: calc(1 - var(--d, 0) * 0.085);
+  transition: opacity 0.18s ease;
+}
+
+.sb-play-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--well);
+  color: var(--muted);
+  transition: transform 0.18s var(--spring), background 0.16s ease, color 0.16s ease;
+}
+.sb-play-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  transform: translateX(0.6px);
+}
+.sb-item.selected .sb-play-btn {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--text);
+  transform: scale(1.08);
+}
+
+.sb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  transform-origin: left center;
+  transition: transform 0.2s var(--spring);
+}
+
+.sb-item.selected .sb-name {
+  font-weight: 700;
+  transform: translateX(2px);
+}
+
+.sb-item.selected .sb-idx,
+.sb-item.selected .sb-ext {
+  color: var(--text);
+}
+
+.sb-ext {
+  flex-shrink: 0;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--muted);
+  background: var(--well);
+}
+
+.sb-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  height: 13px;
+}
+.playing .sb-eq {
+  display: inline-flex;
+}
+.sb-eq i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: eq 0.85s ease-in-out infinite alternate;
+}
+.sb-eq i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.sb-eq i:nth-child(3) {
+  animation-delay: -0.25s;
+}
+
+@keyframes eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.sb-empty {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 0 20px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- Footer ---------- */
+
+.sb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 10px 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.sb-hint {
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.sb-hint strong {
+  color: var(--text);
+}
+
+.sb-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 11px 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--coral-ink);
+  background: rgba(var(--coral-rgb), 0.16);
+  --rim-a: rgba(var(--coral-rgb), 0.85);
+  --rim-b: rgba(var(--coral-rgb), 0.26);
+  --rim-c: rgba(var(--coral-rgb), 0.6);
+  transition: background 0.16s ease, opacity 0.2s ease;
+}
+.sb-stop svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.sb-stop:hover {
+  background: rgba(var(--coral-rgb), 0.3);
+}
+.sb-stop:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}

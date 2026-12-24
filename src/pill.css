@@ -1,0 +1,394 @@
+/* Star orb: a 48px sphere centred in a 76px transparent window, leaving 14px
+   per side. Every shadow and ripple below is sized to end inside that margin.
+   There is no acrylic here, so the glass is painted entirely with light. */
+
+:root {
+  --accent-rgb: 56, 189, 248;
+  --glow-rgb: 56, 189, 248;
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+
+.orb-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.star-orb {
+  --tone: var(--glow-rgb);
+  --core: #fff;
+  --mid: color-mix(in srgb, rgb(var(--tone)) 45%, #fff);
+  --veil: rgba(10, 14, 22, 0.15);
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.32s var(--spring), opacity 0.24s ease;
+}
+
+.theme-light .star-orb {
+  --core: color-mix(in srgb, rgb(var(--tone)) 55%, #fff);
+  --mid: rgb(var(--tone));
+  --veil: rgba(255, 255, 255, 0.42);
+}
+
+.star-orb:hover,
+.star-orb.waking {
+  transform: scale(1.13);
+}
+.star-orb:active {
+  transform: scale(0.93);
+}
+.star-orb:focus-visible .sphere {
+  outline: 2px solid rgb(var(--tone));
+  outline-offset: 2px;
+}
+
+/* Luminous crystal pulse shot outward on hover */
+.hover-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(var(--tone), 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+.star-orb:hover .hover-pulse,
+.star-orb.waking .hover-pulse {
+  animation: hoverPulse 0.72s cubic-bezier(0.16, 0.85, 0.32, 1) forwards;
+}
+
+@keyframes hoverPulse {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+/* Rotating liquid-prism sheen inside the glass rim */
+.orbit-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.42) 48deg,
+    rgba(var(--tone), 0.65) 95deg,
+    transparent 160deg,
+    transparent 240deg,
+    rgba(255, 255, 255, 0.25) 300deg,
+    transparent 360deg
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.2px));
+  opacity: 0.72;
+  animation: orbAuraSpin 9s linear infinite;
+  pointer-events: none;
+}
+
+.star-orb:hover .orbit-ring,
+.star-orb.waking .orbit-ring {
+  opacity: 1;
+  animation-duration: 2.2s;
+}
+
+@keyframes orbAuraSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Glass sphere ---------- */
+
+.sphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  /* Clear centre, Fresnel brightening only at grazing angles */
+  background: radial-gradient(circle, transparent 54%, rgba(255, 255, 255, 0.1) 74%, rgba(255, 255, 255, 0.42) 100%), var(--veil);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.28),
+    0 0 9px rgba(var(--tone), 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.58),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -5px 9px rgba(var(--tone), 0.36);
+  transition: box-shadow 0.4s ease, background-color 0.4s ease;
+}
+
+.theme-light .sphere {
+  box-shadow:
+    0 0 0 0.5px rgba(18, 28, 48, 0.24),
+    0 3px 8px rgba(18, 28, 48, 0.22),
+    0 0 9px rgba(var(--tone), 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 1.5px 2px #fff,
+    inset 0 -5px 9px rgba(var(--tone), 0.34);
+}
+
+/* Light focused through the sphere onto its lower wall */
+.caustic {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 1px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 60% at 50% 82%, rgba(255, 255, 255, 0.55), rgba(var(--tone), 0.62) 40%, transparent 100%);
+  animation: breathe 4.2s ease-in-out infinite;
+}
+
+.reflections,
+.star-svg {
+  position: absolute;
+  inset: 0;
+  width: 48px;
+  height: 48px;
+}
+
+.glint {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+/* ---------- Star ---------- */
+
+.st-core {
+  stop-color: var(--core);
+  transition: stop-color 0.4s ease;
+}
+.st-mid {
+  stop-color: var(--mid);
+  transition: stop-color 0.4s ease;
+}
+.st-edge {
+  stop-color: rgb(var(--tone));
+  transition: stop-color 0.4s ease;
+}
+
+.star-halo {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--tone), 0.75), rgba(var(--tone), 0.22) 46%, transparent 70%);
+  animation: breathe 4.2s ease-in-out infinite;
+}
+
+.star-main {
+  transform-origin: 24px 24px;
+  animation: starFloat 4.2s ease-in-out infinite;
+  transition: transform 0.36s var(--spring), filter 0.28s ease;
+}
+
+.star-orb:hover .star-main,
+.star-orb.waking .star-main {
+  animation: none;
+  transform: scale(1.18) rotate(45deg);
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.92));
+}
+
+.star-orb:hover .sphere,
+.star-orb.waking .sphere {
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.26),
+    0 0 14px rgba(var(--tone), 0.65),
+    inset 0 0 0 1.2px rgba(255, 255, 255, 0.86),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -6px 10px rgba(var(--tone), 0.56);
+}
+
+.sparkle {
+  fill: var(--core);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+.s2 {
+  animation-delay: -1.1s;
+  animation-duration: 3.4s;
+}
+.s3 {
+  animation-delay: -1.9s;
+}
+.s4 {
+  animation-delay: -0.6s;
+  animation-duration: 2.2s;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes starFloat {
+  0%,
+  100% {
+    transform: scale(0.95) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(5deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.45);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ---------- Ripples (48px x 1.52 = 73px, inside the window) ---------- */
+
+.ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(var(--tone), 0.9);
+  box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+/* ---------- States ---------- */
+
+.state-call {
+  --tone: 255, 92, 112;
+}
+.state-call .ripple {
+  animation: ripple 2.4s cubic-bezier(0.16, 0.8, 0.4, 1) infinite;
+}
+.state-call .r2 {
+  animation-delay: 0.8s;
+}
+.state-call .r3 {
+  animation-delay: 1.6s;
+}
+.state-call .star-main {
+  animation: starRadiate 1.7s ease-in-out infinite;
+}
+.state-call .star-halo,
+.state-call .caustic {
+  animation-duration: 1.7s;
+}
+
+@keyframes starRadiate {
+  0%,
+  100% {
+    transform: scale(0.96) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.17) rotate(14deg);
+  }
+}
+
+.state-test {
+  --tone: 247, 178, 44;
+}
+.theme-light .state-test {
+  --tone: 214, 134, 8;
+}
+.state-test .star-main {
+  animation-duration: 2s;
+}
+.state-test .sparkle {
+  animation-duration: 1.1s;
+}
+
+.state-paused {
+  --tone: 150, 162, 180;
+}
+.state-paused .sphere {
+  opacity: 0.72;
+}
+.state-paused .star-main,
+.state-paused .star-halo,
+.state-paused .caustic,
+.state-paused .sparkle {
+  animation: none;
+}
+.state-paused .star-main {
+  opacity: 0.7;
+}
+.state-paused .star-halo,
+.state-paused .sparkle {
+  opacity: 0.25;
+}
+
+/* Docked: Rust positions the orb center 6px inside the screen edge so ~30px of the
+   48px glowing star sphere always peeks out cleanly; subtly calm it down at rest. */
+.is-docked .star-orb {
+  opacity: 0.9;
+  transform: scale(0.94);
+}
+.is-docked .star-orb:hover {
+  opacity: 1;
+}
+.is-docked .star-main,
+.is-docked .star-halo,
+.is-docked .caustic {
+  animation-duration: 6.5s;
+}
+
+/* Side-slide handoff burst into the expanding panel */
+.star-orb.expanding {
+  transform: translateX(-10px) scale(1.38);
+  opacity: 0;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease-in;
+}
+.side-left .star-orb.expanding {
+  transform: translateX(10px) scale(1.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-orb * {
+    animation: none !important;
+  }
+}
